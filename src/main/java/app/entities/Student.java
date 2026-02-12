@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@ToString
+@ToString (exclude = "course")
 @Entity
 @Table(name = "student")
 public class Student {
@@ -32,11 +32,8 @@ public class Student {
     @Column(name = "name", nullable = false)
     private String name;
 
-
-
-
     @ManyToOne
-    @JoinColumn(name = "course_id", nullable = true)
+    @JoinColumn(name = "course_id", nullable = false)
     private Course course;
 
 

@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Set;
 
 @Getter
@@ -11,7 +12,7 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@ToString
+@ToString (exclude = "courses")
 @Entity
 public class Teacher {
 
@@ -24,11 +25,17 @@ public class Teacher {
     private String zoom;
 
     @OneToMany(mappedBy = "teacher", cascade = CascadeType.ALL)
-    private Set<Course> courses;
+    private Set<Course> courses = new HashSet<>();
 
     public void addCourse(Course course) {
-        courses.add(course);
-        course.setTeacher(this);
+        if(course != null){
+            if(courses == null){
+             courses = new HashSet<>();
+            }
+            courses.add(course);
+            course.setTeacher(this);
+        }
+
     }
     public void removeCourse(Course course) {
         courses.remove(course);

@@ -25,8 +25,8 @@ public class StudentDAO implements IDAO<Student> {
             em.getTransaction().begin();
             em.persist(student);
             em.getTransaction().commit();
+            return student;
         }
-        return student;
     }
 
     @Override
@@ -42,12 +42,25 @@ public class StudentDAO implements IDAO<Student> {
 
     @Override
     public Student update(Student student) {
-        return null;
+        try (EntityManager em = emf.createEntityManager()) {
+            em.getTransaction().begin();
+            Student updatedStudent = em.merge(student);
+            em.getTransaction().commit();
+            return updatedStudent;
+        }
     }
 
     @Override
     public Student delete(int id) {
-        return null;
+        try (EntityManager em = emf.createEntityManager()) {
+            em.getTransaction().begin();
+            Student studentToDelete = em.find(Student.class, id);
+            if (studentToDelete != null) {
+                em.remove(studentToDelete);
+            }
+            em.getTransaction().commit();
+            return studentToDelete;
+        }
     }
     @Override
     public Set<Student> getAll() {

@@ -12,7 +12,7 @@ import java.util.Set;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@ToString
+@ToString (exclude = "teacher")
 @Entity
 public class Course {
 
@@ -20,9 +20,9 @@ public class Course {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Integer id;
 
-    @Enumerated(EnumType.STRING)
-    private CourseName courseName;
-//    private String courseName;
+    //    @Enumerated(EnumType.STRING)
+//    private CourseName courseName;
+    private String courseName;
 
 
     @Column(name = "description", columnDefinition = "TEXT")
@@ -38,23 +38,33 @@ public class Course {
     @JoinColumn(name = "teacher_id", nullable = false)
     private Teacher teacher;
 
-    @OneToMany(mappedBy = "course")
+
+    @OneToMany(mappedBy = "course", cascade = CascadeType.ALL)
     Set<Student> students = new HashSet<>();
 
 
     public void addStudent(Student student) {
-        if(student !=null){
-
+        if(student != null){
+            if ( students == null){
+                students = new HashSet<>();
+            }
             students.add(student);
             student.setCourse(this);
+
         }
     }
 
     public void removeStudent(Student student) {
-        if(students != null){
-            students.remove(student);
-            student.setCourse(null);
-        }
+        students.remove(student);
+        student.setCourse(null);
+
     }
 
+    public void printStudents() {
+        System.out.println("Students enrolled in " + courseName + ":");
+        for (Student student : students) {
+            System.err.println("- " + student.getName());
+        }
+
+    }
 }
